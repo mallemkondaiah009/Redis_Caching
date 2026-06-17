@@ -41,3 +41,28 @@ class AnimeAPIView(APIView):
             "source": "database",
             "data": serializer.data
         })
+
+    def post(self, request):
+        serializer = AnimeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        anime = serializer.save()
+
+        rd = redis_client.set(
+            f"anime:{anime.id}",
+            json.dumps(
+                serializer.data
+            ),
+            ex=600
+        )
+
+        if rd:
+            return Response(
+                {
+                    "message":"Successfully Created..",
+                    "data":serializer.data
+                }
+            )
+
+
+        
+    
